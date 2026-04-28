@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pcb-designer"
+version = "0.1.0"
+description = "Open-source agentic pipeline that turns natural-language hardware descriptions into manufacturable PCBs."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "PCB Designer AI Agent contributors" }]
+dependencies = [
+    "pydantic>=2.7",
+    "pydantic-settings>=2.4",
+    "typer>=0.12",
+    "rich>=13.7",
+    "httpx>=0.27",
+    "anthropic>=0.40",
+    "openai>=1.40",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.6",
+    "mypy>=1.10",
+]
+kicad = [
+    # `pcbnew` ships with KiCad; this extra is a placeholder for any
+    # pure-Python helpers we may add later (e.g. kiutils).
+    "kiutils>=1.4",
+]
+
+[project.scripts]
+pcb-designer = "pcb_designer.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.mypy]
+python_version = "3.11"
+strict = false
+ignore_missing_imports = true
