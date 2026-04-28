@@ -29,4 +29,13 @@ def build_provider(settings: Settings) -> LLMProvider:
             base_url=settings.local_base_url,
         )
 
+    if provider == "deepseek":
+        from pcb_designer.llm.openai_provider import DeepSeekProvider
+
+        return DeepSeekProvider(
+            model=model,
+            api_key=settings.deepseek_api_key,
+            base_url=settings.deepseek_base_url,
+        )
+
     raise ValueError(f"Unknown LLM provider: {provider!r}")

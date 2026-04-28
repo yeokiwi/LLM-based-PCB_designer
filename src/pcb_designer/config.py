@@ -8,7 +8,7 @@ from typing import Literal
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-ProviderName = Literal["anthropic", "openai", "local"]
+ProviderName = Literal["anthropic", "openai", "local", "deepseek"]
 
 
 class Settings(BaseSettings):
@@ -16,6 +16,7 @@ class Settings(BaseSettings):
         env_file=".env",
         env_prefix="PCB_",
         extra="ignore",
+        populate_by_name=True,
     )
 
     llm_provider: ProviderName = "anthropic"
@@ -25,8 +26,11 @@ class Settings(BaseSettings):
     local_base_url: str = "http://localhost:11434/v1"
     local_api_key: str = "ollama"
 
+    deepseek_base_url: str = "https://api.deepseek.com/v1"
+
     anthropic_api_key: str | None = Field(default=None, alias="ANTHROPIC_API_KEY")
     openai_api_key: str | None = Field(default=None, alias="OPENAI_API_KEY")
+    deepseek_api_key: str | None = Field(default=None, alias="DEEPSEEK_API_KEY")
 
     def ensure_artifact_dir(self) -> Path:
         self.artifact_dir.mkdir(parents=True, exist_ok=True)

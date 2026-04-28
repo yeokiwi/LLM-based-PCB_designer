@@ -94,3 +94,22 @@ class LocalOpenAIProvider(OpenAIProvider):
     (Ollama, vLLM, LM Studio, llama.cpp server, etc.)."""
 
     name = "local"
+
+
+class DeepSeekProvider(OpenAIProvider):
+    """DeepSeek's API is OpenAI-compatible; same wire format, different base URL.
+
+    Default base URL is ``https://api.deepseek.com/v1``. Common models are
+    ``deepseek-chat`` and ``deepseek-reasoner``.
+    """
+
+    name = "deepseek"
+    DEFAULT_BASE_URL = "https://api.deepseek.com/v1"
+
+    def __init__(
+        self,
+        model: str,
+        api_key: str | None,
+        base_url: str | None = None,
+    ) -> None:
+        super().__init__(model=model, api_key=api_key, base_url=base_url or self.DEFAULT_BASE_URL)

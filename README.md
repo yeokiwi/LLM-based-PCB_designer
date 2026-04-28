@@ -28,13 +28,22 @@ communicate by mutating a shared `PipelineState` (see `models.py`).
 ## Pluggable LLMs
 
 The pipeline only talks to LLMs through `pcb_designer.llm.LLMProvider`.
-Three concrete providers are included:
+Four concrete providers are included:
 
-| Provider   | `PCB_LLM_PROVIDER` | Notes                                            |
-|------------|--------------------|--------------------------------------------------|
-| Anthropic  | `anthropic`        | Default; uses prompt caching on the system msg. |
-| OpenAI     | `openai`           | Standard `chat.completions` with tool calls.    |
-| Local      | `local`            | Any OpenAI-compatible server (Ollama, vLLM…).   |
+| Provider   | `PCB_LLM_PROVIDER` | Notes                                                              |
+|------------|--------------------|--------------------------------------------------------------------|
+| Anthropic  | `anthropic`        | Default; uses prompt caching on the system message.               |
+| OpenAI     | `openai`           | Standard `chat.completions` with tool calls.                      |
+| DeepSeek   | `deepseek`         | OpenAI-compatible. Models: `deepseek-chat`, `deepseek-reasoner`.  |
+| Local      | `local`            | Any OpenAI-compatible server (Ollama, vLLM, LM Studio…).          |
+
+To use DeepSeek:
+
+```bash
+export PCB_LLM_PROVIDER=deepseek
+export PCB_LLM_MODEL=deepseek-chat
+export DEEPSEEK_API_KEY=sk-...
+```
 
 ## EDA backends
 
