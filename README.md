@@ -3,10 +3,9 @@
 An open-source agentic pipeline that turns a natural-language hardware
 description into a manufacturable PCB.
 
-> **Status — v0.1.0 skeleton.** The architecture is in place and the
-> first stage (natural language → structured requirements) works
-> end-to-end. The remaining stages are stubs with clearly defined
-> contracts; see [Roadmap](#roadmap).
+> **Status — v0.2.0.** Stages 1-5 are wired end-to-end against pluggable
+> LLM providers. Layout and Gerber generation still stub out to the EDA
+> backend; see [Roadmap](#roadmap).
 
 ## Pipeline
 
@@ -14,11 +13,11 @@ description into a manufacturable PCB.
 prompt
   │
   ▼
-[1] requirements   ── BoardRequirements   ✅ wired end-to-end
-[2] bom            ── BillOfMaterials     ⏳ stub
-[3] datasheet      ── per-part PDFs       ⏳ stub
-[4] footprint      ── .kicad_mod files    ⏳ stub
-[5] schematic      ── netlist             ⏳ stub
+[1] requirements   ── BoardRequirements   ✅ wired
+[2] bom            ── BillOfMaterials     ✅ wired (LLM + distributor loop)
+[3] datasheet      ── cached PDFs         ✅ wired (httpx, content-addressed)
+[4] footprint      ── KiCad library names ✅ wired (LLM)
+[5] schematic      ── flat netlist        ✅ wired (LLM, refdes-validated)
 [6] layout         ── placement+routing   ⏳ stub  (KiCad + Freerouting)
 [7] gerber         ── manufacturing files ⏳ stub
 ```
@@ -55,12 +54,13 @@ cp .env.example .env  # then fill in your API key
 ## Use
 
 ```bash
-# Stage 1 only (the one wired today):
+# Stages 1-5 (everything wired today). The CLI's `design` command stops at
+# Gerber, but layout/gerber are still stubs and will no-op.
+pcb-designer design "A small USB-C dev board with an STM32G0 that blinks an LED"
+
+# Just the first stage if you only want structured requirements:
 pcb-designer requirements "A small USB-C dev board with an STM32G0 that blinks an LED" \
   --out artifacts/req.json
-
-# Full pipeline (most stages no-op for now):
-pcb-designer design "A small USB-C dev board with an STM32G0 that blinks an LED"
 ```
 
 Programmatic use:
@@ -86,12 +86,14 @@ no API key is required to run the suite.
 
 ## Roadmap
 
-- **BOM stage**: LLM proposes parts → distributor lookup (Octopart /
-  Digi-Key / Mouser) → re-prompt on stockouts.
-- **Footprint stage**: KiCad library match → community lookup → vision-LLM
-  extraction from datasheet land patterns → deterministic `.kicad_mod`.
-- **Schematic stage**: LLM emits a [`SKiDL`](https://github.com/devbisme/skidl)
-  script bounded by datasheet reference designs.
+- **BOM stage**: replace `StubDistributor` with real Octopart / Digi-Key /
+  Mouser adapters (interface is already in `distributor/base.py`).
+- **Footprint stage**: resolve LLM-proposed names against an actual KiCad
+  `.pretty` library; on miss, fall back to vision-LLM extraction from the
+  cached datasheet PDF and emit a generated `.kicad_mod`.
+- **Schematic stage**: optionally lower the netlist into a
+  [`SKiDL`](https://github.com/devbisme/skidl) script for round-tripping
+  through KiCad's importer.
 - **Layout stage**: KiCad `pcbnew` placement, Freerouting via DSN.
 - **Gerber stage**: `kicad-cli pcb export gerbers` + drill + P&P.
 - **Altium / Cadence adapters**.

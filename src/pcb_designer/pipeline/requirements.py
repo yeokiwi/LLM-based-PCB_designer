@@ -8,10 +8,9 @@ the tool exactly once. We loop until it does, then validate.
 
 from __future__ import annotations
 
-import json
-
 from pcb_designer.llm.base import Message, Tool
 from pcb_designer.models import BoardRequirements, PipelineState
+from pcb_designer.pipeline._schema import pydantic_to_tool_schema
 from pcb_designer.pipeline.base import Stage, StageError
 
 _SYSTEM_PROMPT = """You are a senior hardware engineer helping translate a customer's natural-language board description into a structured requirements specification.
@@ -34,7 +33,7 @@ class RequirementsStage(Stage):
         tool = Tool(
             name="submit_requirements",
             description="Submit the structured board requirements derived from the user's description.",
-            input_schema=_pydantic_to_tool_schema(BoardRequirements),
+            input_schema=pydantic_to_tool_schema(BoardRequirements),
         )
         messages: list[Message] = [
             Message(role="user", content=state.user_prompt),
@@ -67,36 +66,3 @@ class RequirementsStage(Stage):
         raise StageError(
             f"LLM did not call submit_requirements within {_MAX_TURNS} turns"
         )
-
-
-def _pydantic_to_tool_schema(model: type[BoardRequirements]) -> dict:
-    """Render a Pydantic model as a JSON Schema usable by both Anthropic
-    and OpenAI tool definitions. We strip ``$defs`` and inline references
-    where possible, since some providers reject ``$ref`` in tool inputs."""
-
-    schema = model.model_json_schema()
-    return _inline_refs(schema)
-
-
-def _inline_refs(schema: dict) -> dict:
-    defs = schema.pop("$defs", {})
-    if not defs:
-        return schema
-
-    def resolve(node):
-        if isinstance(node, dict):
-            if "$ref" in node and node["$ref"].startswith("#/$defs/"):
-                key = node["$ref"].split("/")[-1]
-                target = defs.get(key, {})
-                resolved = resolve(json.loads(json.dumps(target)))
-                # Merge any sibling keys from the original (e.g. description).
-                for k, v in node.items():
-                    if k != "$ref":
-                        resolved[k] = v
-                return resolved
-            return {k: resolve(v) for k, v in node.items()}
-        if isinstance(node, list):
-            return [resolve(v) for v in node]
-        return node
-
-    return resolve(schema)

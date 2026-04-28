@@ -79,6 +79,10 @@ class ComponentRole(str, Enum):
 
 class Component(BaseModel):
     ref_des_prefix: str = Field(description="e.g. 'U', 'R', 'C', 'J'")
+    ref_des: str | None = Field(
+        default=None,
+        description="Full refdes assigned during schematic synthesis (e.g. 'U1').",
+    )
     role: ComponentRole
     description: str
     manufacturer: str | None = None

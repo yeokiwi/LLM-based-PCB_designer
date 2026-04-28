@@ -83,10 +83,10 @@ def test_requirements_stage_raises_after_max_turns() -> None:
 
 def test_tool_schema_has_no_refs() -> None:
     """Tool schemas must be inlined: $ref is not accepted by every provider."""
-    from pcb_designer.pipeline.requirements import _pydantic_to_tool_schema
+    from pcb_designer.pipeline._schema import pydantic_to_tool_schema
     from pcb_designer.models import BoardRequirements
 
-    schema = _pydantic_to_tool_schema(BoardRequirements)
+    schema = pydantic_to_tool_schema(BoardRequirements)
     assert "$defs" not in schema
 
     def assert_no_ref(node: object) -> None:
